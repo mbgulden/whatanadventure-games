@@ -1,0 +1,40 @@
+# ── Environment & Secrets ──────────────────────────────
+.env
+.env.*
+*.key
+*.pem
+
+# ── Python (if used locally) ──────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ── Node / Dependencies ────────────────────────────────
+node_modules/
+
+# ── macOS ──────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ── Cloudflare / Wrangler ──────────────────────────────
+.wrangler/
+.dev.vars*
+
+# ── IDE & Editor ───────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.vim/
+
+# ── Build artifacts ────────────────────────────────────
+dist/
+build/
+*.log
