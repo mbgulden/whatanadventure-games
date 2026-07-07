@@ -503,6 +503,86 @@
         transform: none;
       }
     }
+
+    /* Floating Pill-Shaped Sound Control Button */
+    .wag-splash__audio-toggle {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      background-color: rgba(250, 245, 235, 0.9); /* Semitransparent warm map cream */
+      border: 2px solid var(--wag-color-primary);
+      color: var(--wag-text-main);
+      font-family: var(--wag-font-header);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: var(--wag-shadow-soft);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      will-change: transform, opacity, background-color;
+      animation: audioBtnIntro 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+    }
+
+    @keyframes audioBtnIntro {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .wag-splash__audio-toggle:hover {
+      transform: translateY(-2px) scale(1.03);
+      background-color: var(--wag-bg-main);
+      box-shadow: var(--wag-shadow-hover);
+    }
+
+    .wag-splash__audio-toggle:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .wag-splash__audio-toggle svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .wag-splash__audio-toggle:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Bouncing Sound Wave bars inside active state */
+    .sound-waves {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 16px;
+      height: 14px;
+    }
+
+    .sound-waves span {
+      display: block;
+      width: 3px;
+      border-radius: 1px;
+      background-color: var(--wag-color-primary);
+      animation: bounceSoundWave 0.8s ease-in-out infinite alternate;
+      transform-origin: bottom;
+    }
+
+    .sound-waves span:nth-child(1) { height: 40%; animation-delay: 0.1s; }
+    .sound-waves span:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+    .sound-waves span:nth-child(3) { height: 60%; animation-delay: 0.2s; }
+
+    @keyframes bounceSoundWave {
+      0% { transform: scaleY(0.3); }
+      100% { transform: scaleY(1); }
+    }
   </style>
 </head>
 <body>
@@ -536,6 +616,20 @@
         <circle cx="50" cy="50" r="4" fill="#1B1C1E" />
       </svg>
     </div>
+
+    <!-- Audio Control Toggle (Glassmorphism Pill Button) -->
+    <button class="wag-splash__audio-toggle" id="audio-toggle-btn" aria-label="Toggle Sound">
+      <div class="sound-waves" id="sound-waves-indicator" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <svg id="mute-svg-icon" viewBox="0 0 24 24" width="18" height="18">
+        <!-- Speaker Muted Icon (Default) -->
+        <path d="M3.63 3.63a.996.996 0 0 0 0 1.41L7.29 8.7 7 9H3v6h4l5 5v-6.71l4.29 4.29c-.48.36-1.03.63-1.63.79v2.06c1.15-.24 2.18-.79 3.02-1.56l2.9 2.9a.996.996 0 1 0 1.41-1.41L5.05 3.63a.996.996 0 0 0-1.42 0zM10 15.17l-1.83-1.83H5v-2.67h2.33l1.83-1.83v6.33zM12 4L9.91 6.09 12 8.18V4zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71z"/>
+      </svg>
+      <span id="audio-btn-text">Sound Muted</span>
+    </button>
 
     <!-- Phase 2: Logo and Text Reveal -->
     <div class="wag-splash__logo-box">
@@ -576,22 +670,456 @@
 
     const enterBtn = document.getElementById('enter-btn');
     const splashScreen = document.getElementById('splash-screen');
+    const audioToggleBtn = document.getElementById('audio-toggle-btn');
+    const audioBtnText = document.getElementById('audio-btn-text');
+    const muteSvgIcon = document.getElementById('mute-svg-icon');
+    const soundWavesIndicator = document.getElementById('sound-waves-indicator');
+
+    const muteIconPath = "M3.63 3.63a.996.996 0 0 0 0 1.41L7.29 8.7 7 9H3v6h4l5 5v-6.71l4.29 4.29c-.48.36-1.03.63-1.63.79v2.06c1.15-.24 2.18-.79 3.02-1.56l2.9 2.9a.996.996 0 1 0 1.41-1.41L5.05 3.63a.996.996 0 0 0-1.42 0zM10 15.17l-1.83-1.83H5v-2.67h2.33l1.83-1.83v6.33zM12 4L9.91 6.09 12 8.18V4zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71z";
+    const unmuteIconPath = "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z";
+
+    // Web Audio State
+    let audioCtx = null;
+    let mainGain = null;
+    let isMuted = true;
+    let activeAudioNodes = [];
+    let cachedNoiseBuffer = null;
+    let redirectTimeout = null;
+
+    // Web Audio Synthesizer implementation
+    function initAudioContext() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      mainGain = audioCtx.createGain();
+      mainGain.gain.setValueAtTime(0.7, audioCtx.currentTime); // Master volume at a comfortable level
+      mainGain.connect(audioCtx.destination);
+    }
+
+    function getNoiseBuffer() {
+      if (!audioCtx) return null;
+      if (cachedNoiseBuffer) return cachedNoiseBuffer;
+      
+      const sampleRate = audioCtx.sampleRate;
+      const bufferSize = sampleRate * 3; // 3 seconds of white noise
+      const buffer = audioCtx.createBuffer(1, bufferSize, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      cachedNoiseBuffer = buffer;
+      return cachedNoiseBuffer;
+    }
+
+    function stopAllAudio() {
+      activeAudioNodes.forEach(node => {
+        try {
+          node.stop();
+        } catch(e) {}
+      });
+      activeAudioNodes = [];
+    }
+
+    // Karplus-Strong string synthesis helper
+    function playPluckedString(frequency, startTime, duration = 1.5, decay = 0.993) {
+      if (!audioCtx) return;
+      
+      const sampleRate = audioCtx.sampleRate;
+      const bufferSize = sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, sampleRate);
+      const data = buffer.getChannelData(0);
+      
+      const period = Math.round(sampleRate / frequency);
+      // Initial pluck impulse (white noise burst)
+      for (let i = 0; i < period; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      
+      // Feedforward/average feedback loop (lowpass-like filter sweep)
+      for (let i = period; i < bufferSize; i++) {
+        data[i] = (data[i - period] + data[i - period + 1]) * 0.5 * decay;
+      }
+      
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.001, startTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.35, startTime + 0.005); // quick pluck dynamic
+      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // smooth string ringout
+      
+      const bodyFilter = audioCtx.createBiquadFilter();
+      bodyFilter.type = 'lowpass';
+      bodyFilter.frequency.setValueAtTime(4500, startTime);
+      bodyFilter.frequency.exponentialRampToValueAtTime(800, startTime + duration);
+      
+      source.connect(bodyFilter);
+      bodyFilter.connect(gainNode);
+      gainNode.connect(mainGain);
+      
+      source.start(startTime);
+      source.stop(startTime + duration);
+      activeAudioNodes.push(source);
+    }
+
+    function playWindWhoosh(startTime) {
+      if (!audioCtx) return;
+      const source = audioCtx.createBufferSource();
+      source.buffer = getNoiseBuffer();
+      source.loop = true;
+      
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 3.0; // wind draft resonance
+      
+      filter.frequency.setValueAtTime(150, startTime);
+      filter.frequency.exponentialRampToValueAtTime(850, startTime + 1.2);
+      filter.frequency.exponentialRampToValueAtTime(100, startTime + 1.8);
+      
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.001, startTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.12, startTime + 1.0);
+      gainNode.gain.linearRampToValueAtTime(0.001, startTime + 1.8);
+      
+      source.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(mainGain);
+      
+      source.start(startTime);
+      source.stop(startTime + 1.8);
+      activeAudioNodes.push(source);
+    }
+
+    function playGlockenspielChime(frequency, startTime, duration = 1.2) {
+      if (!audioCtx) return;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const osc3 = audioCtx.createOscillator();
+      
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(frequency, startTime);
+      
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(frequency * 2.0, startTime); // Octave clarity
+      
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(frequency * 3.14, startTime); // Metallic chime tint
+      
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.001, startTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.06, startTime + 0.004); // strike
+      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // decay
+      
+      osc1.connect(gainNode);
+      osc2.connect(gainNode);
+      osc3.connect(gainNode);
+      gainNode.connect(mainGain);
+      
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc3.start(startTime);
+      
+      osc1.stop(startTime + duration);
+      osc2.stop(startTime + duration);
+      osc3.stop(startTime + duration);
+      
+      activeAudioNodes.push(osc1);
+      activeAudioNodes.push(osc2);
+      activeAudioNodes.push(osc3);
+    }
+
+    function playRevealSwell(startTime) {
+      if (!audioCtx) return;
+      const freqs = [196.00, 293.66, 392.00, 493.88]; // G3, D4, G4, B4 (G Major chord)
+      
+      freqs.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sawtooth'; // soft synthesizer wave
+        osc.frequency.setValueAtTime(freq, startTime + 1.2);
+        osc.detune.setValueAtTime((idx - 1.5) * 8, startTime + 1.2); // detuning ensemble
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 1.0;
+        filter.frequency.setValueAtTime(100, startTime + 1.2);
+        filter.frequency.exponentialRampToValueAtTime(900, startTime + 2.5); // sweeps open
+        filter.frequency.exponentialRampToValueAtTime(200, startTime + 3.8); // sweeps closed
+        
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.001, startTime + 1.2);
+        gainNode.gain.linearRampToValueAtTime(0.016, startTime + 2.4); // volume rise
+        gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 3.8); // volume decay
+        
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(mainGain);
+        
+        osc.start(startTime + 1.2);
+        osc.stop(startTime + 3.8);
+        activeAudioNodes.push(osc);
+      });
+    }
+
+    function playOcarinaNote(frequency, startTime, duration) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, startTime);
+      
+      // Wind/Breath noise component (Ocarina signature texture)
+      const breathSource = audioCtx.createBufferSource();
+      breathSource.buffer = getNoiseBuffer();
+      
+      const breathFilter = audioCtx.createBiquadFilter();
+      breathFilter.type = 'bandpass';
+      breathFilter.frequency.setValueAtTime(frequency, startTime);
+      breathFilter.Q.value = 12.0;
+      
+      const breathGain = audioCtx.createGain();
+      breathGain.gain.setValueAtTime(0.001, startTime);
+      breathGain.gain.linearRampToValueAtTime(0.012, startTime + 0.06);
+      breathGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      
+      // Pitch Vibrato (LFO at 5.5Hz)
+      const vibrato = audioCtx.createOscillator();
+      vibrato.frequency.setValueAtTime(5.5, startTime);
+      
+      const vibratoGain = audioCtx.createGain();
+      vibratoGain.gain.setValueAtTime(3.8, startTime); // vibrato depth
+      
+      vibrato.connect(vibratoGain);
+      vibratoGain.connect(osc.frequency);
+      
+      // Ocarina gain envelope (soft, breathy attack)
+      const oscGain = audioCtx.createGain();
+      oscGain.gain.setValueAtTime(0.001, startTime);
+      oscGain.gain.exponentialRampToValueAtTime(0.055, startTime + 0.08);
+      oscGain.gain.setValueAtTime(0.055, startTime + duration - 0.08);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      
+      osc.connect(oscGain);
+      oscGain.connect(mainGain);
+      
+      breathSource.connect(breathFilter);
+      breathFilter.connect(breathGain);
+      breathGain.connect(mainGain);
+      
+      vibrato.start(startTime);
+      osc.start(startTime);
+      breathSource.start(startTime);
+      
+      vibrato.stop(startTime + duration);
+      osc.stop(startTime + duration);
+      breathSource.stop(startTime + duration);
+      
+      activeAudioNodes.push(osc);
+      activeAudioNodes.push(vibrato);
+      activeAudioNodes.push(breathSource);
+    }
+
+    function playTransitionSweep(startTime) {
+      if (!audioCtx) return;
+      const source = audioCtx.createBufferSource();
+      source.buffer = getNoiseBuffer();
+      
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(600, startTime + 3.8);
+      filter.frequency.exponentialRampToValueAtTime(11000, startTime + 4.5);
+      
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.001, startTime + 3.8);
+      gainNode.gain.linearRampToValueAtTime(0.035, startTime + 4.1);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 4.5);
+      
+      source.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(mainGain);
+      
+      source.start(startTime + 3.8);
+      source.stop(startTime + 4.5);
+      activeAudioNodes.push(source);
+    }
+
+    // Main composition playback
+    function playJingle() {
+      initAudioContext();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      
+      stopAllAudio();
+      
+      const startTime = audioCtx.currentTime;
+      
+      // 0.0s - Wind whoosh
+      playWindWhoosh(startTime);
+      
+      // 1.2s - String synthesizer swell
+      playRevealSwell(startTime);
+      
+      // 1.5s - Chime 1 & Guitar G Major
+      playGlockenspielChime(1567.98, startTime + 1.5); // G6
+      playPluckedString(196.00, startTime + 1.5); // G3
+      playPluckedString(246.94, startTime + 1.6); // B3
+      playPluckedString(293.66, startTime + 1.7); // D4
+      playPluckedString(392.00, startTime + 1.8); // G4
+      
+      // Sparkle chime staggers
+      playGlockenspielChime(1975.53, startTime + 1.7); // B6
+      playGlockenspielChime(2349.32, startTime + 1.9); // D7
+      playGlockenspielChime(3135.96, startTime + 2.1); // G7
+      
+      // 2.2s - Guitar C Major
+      playPluckedString(130.81, startTime + 2.2); // C3
+      playPluckedString(164.81, startTime + 2.3); // E3
+      playPluckedString(196.00, startTime + 2.4); // G3
+      playPluckedString(261.63, startTime + 2.5); // C4
+      
+      playGlockenspielChime(1975.53, startTime + 2.3); // B6
+      playGlockenspielChime(2349.32, startTime + 2.5); // D7
+      
+      // 2.8s - Ocarina E5
+      playOcarinaNote(659.25, startTime + 2.8, 0.28);
+      
+      // 2.9s - Guitar G/B
+      playPluckedString(123.47, startTime + 2.9); // B2
+      playPluckedString(146.83, startTime + 3.0); // D3
+      playPluckedString(196.00, startTime + 3.1); // G3
+      playPluckedString(246.94, startTime + 3.2); // B3
+      
+      // 3.1s - Ocarina D5
+      playOcarinaNote(587.33, startTime + 3.1, 0.28);
+      
+      // 3.4s - Ocarina G5 (sustains root chord)
+      playOcarinaNote(783.99, startTime + 3.4, 1.1);
+      
+      // 3.6s - Guitar D Major
+      playPluckedString(146.83, startTime + 3.6); // D3
+      playPluckedString(185.00, startTime + 3.7); // F#3
+      playPluckedString(220.00, startTime + 3.8); // A3
+      playPluckedString(293.66, startTime + 3.9); // D4
+      
+      // 3.8s - 4.5s Transition high-pass sweep
+      playTransitionSweep(startTime);
+    }
+
+    // Animation restart helper (so unmuting late gives you the full experience)
+    function restartCSSAnimations() {
+      const elements = [
+        document.getElementById('splash-screen'),
+        document.querySelector('.wag-splash__compass'),
+        document.querySelector('.wag-splash__logo-box'),
+        document.querySelector('.wag-splash__img-wrapper'),
+        document.querySelector('.wag-splash__title'),
+        document.querySelector('.wag-splash__games'),
+        document.querySelector('.wag-splash__tagline'),
+        document.querySelector('.wag-splash__progress'),
+        ...document.querySelectorAll('.wag-splash__sparkle')
+      ];
+      
+      const spansList = document.querySelectorAll('.wag-splash__title span');
+      
+      // Clear animations
+      elements.forEach(el => {
+        if (el) el.style.animation = 'none';
+      });
+      spansList.forEach(span => {
+        if (span) span.style.animation = 'none';
+      });
+      
+      // Force layout reflow
+      void document.offsetWidth;
+      
+      // Restore animations
+      elements.forEach(el => {
+        if (el) el.style.animation = '';
+      });
+      spansList.forEach(span => {
+        if (span) span.style.animation = '';
+      });
+    }
+
+    // Unmute action
+    function unmuteAndPlay() {
+      isMuted = false;
+      audioToggleBtn.classList.add('wag-splash__audio-toggle--active');
+      audioBtnText.textContent = "Sound On";
+      muteSvgIcon.style.display = "none";
+      soundWavesIndicator.style.display = "flex";
+      
+      // Initialize context & play composition
+      playJingle();
+      
+      // If unmuted late, restart animations and reset redirect countdown for perfect sync
+      const elapsed = (Date.now() - pageLoadTime) / 1000;
+      if (elapsed > 0.3) {
+        restartCSSAnimations();
+        
+        // Reset countdown timer
+        clearTimeout(redirectTimeout);
+        redirectTimeout = setTimeout(() => {
+          navigateToStorefront();
+        }, 5000);
+      }
+    }
+
+    // Mute action
+    function muteAndStop() {
+      isMuted = true;
+      audioToggleBtn.classList.remove('wag-splash__audio-toggle--active');
+      audioBtnText.textContent = "Sound Muted";
+      muteSvgIcon.style.display = "block";
+      soundWavesIndicator.style.display = "none";
+      
+      // Stop all sounds immediately
+      stopAllAudio();
+    }
+
+    // Toggle click event
+    audioToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // Avoid triggering document click
+      if (isMuted) {
+        unmuteAndPlay();
+      } else {
+        muteAndStop();
+      }
+    });
+
+    // Global body click to unlock sound on first interaction
+    const pageLoadTime = Date.now();
+    document.body.addEventListener('click', (e) => {
+      if (!isMuted) return;
+      // Don't trigger if they specifically clicked the enter button
+      if (e.target === enterBtn || enterBtn.contains(e.target)) return;
+      unmuteAndPlay();
+    });
 
     // Trigger smooth fade-out and navigation to main index.html
     function navigateToStorefront(e) {
       if (e) e.preventDefault();
+      clearTimeout(redirectTimeout);
+      
+      // Fade out audio gracefully over 400ms to prevent pops
+      if (audioCtx && mainGain) {
+        try {
+          mainGain.gain.setValueAtTime(mainGain.gain.value, audioCtx.currentTime);
+          mainGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        } catch(err) {}
+      }
+      
       splashScreen.classList.add('wag-splash--exit');
       
       // Allow fade-out animation to complete (0.6s) before redirecting
       setTimeout(() => {
+        stopAllAudio();
         window.location.href = 'index.html';
       }, 550);
     }
 
     enterBtn.addEventListener('click', navigateToStorefront);
 
-    // Auto-redirect after 5.0 seconds (gives full 4.5s splash animation to play + buffer)
-    const redirectTimeout = setTimeout(() => {
+    // Initial redirect timer (auto-redirect after 5.0 seconds)
+    redirectTimeout = setTimeout(() => {
       navigateToStorefront();
     }, 5000);
   </script>
