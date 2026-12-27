@@ -37,3 +37,11 @@ AI Asset Generation (Google Flow Beta / Leonardo.ai)
 
 - **Linear:** [What An Adventure Games](https://linear.app/growthwebdev/project/what-an-adventure-games-game-studio-ac6b81591c1f)
 - **Domain:** whatanadventure.games
+
+## www redirect (GSC, Dec 27 2026)
+www.whatanadventure.games serves 200 duplicate of apex (canonical points apex).
+The domain-level rule in _redirects deployed Dec 27 2026 but Cloudflare Pages
+does not honor absolute-URL sources in _redirects (verified live: www still 200,
+starter-kit canonical from same deploy live). Fix is zone-level, not repo:
+Cloudflare dashboard > whatanadventure.games zone > Rules > Redirect Rules:
+hostname equals www.whatanadventure.games -> 301 https://whatanadventure.games + path/query preserved.
